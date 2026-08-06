@@ -35,7 +35,14 @@ export function KpiCard({
         </div>
       </CardHeader>
       <CardContent>
-        <div className="text-numeric-lg">{value}</div>
+        <div
+          className={cn(
+            "text-numeric-lg",
+            accent === "destructive" && "text-destructive",
+          )}
+        >
+          {value}
+        </div>
         {trend && (
           <p
             className={cn(

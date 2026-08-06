@@ -6,23 +6,12 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { formatInr } from "@/server/domain/money";
-import { isLiability, type Account } from "@/server/domain/account";
+import {
+  ACCOUNT_TYPE_LABELS,
+  isLiability,
+  type Account,
+} from "@/server/domain/account";
 import { archiveAccountAction } from "./actions";
-
-const ACCOUNT_TYPE_LABELS: Record<Account["type"], string> = {
-  cash: "Cash",
-  bank: "Bank Account",
-  mutual_fund: "Mutual Fund",
-  stock: "Stock",
-  gold: "Gold",
-  epf: "EPF",
-  nps: "NPS",
-  ppf: "PPF",
-  real_estate: "Real Estate",
-  crypto: "Crypto",
-  loan: "Loan",
-  credit_card: "Credit Card",
-};
 
 export function AccountList({ accounts }: { accounts: Account[] }) {
   const [pendingId, setPendingId] = useState<string | null>(null);

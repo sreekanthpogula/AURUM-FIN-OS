@@ -21,22 +21,11 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { addAccountAction } from "./actions";
-import { ACCOUNT_TYPES, type AccountType } from "@/server/domain/account";
-
-const ACCOUNT_TYPE_LABELS: Record<AccountType, string> = {
-  cash: "Cash",
-  bank: "Bank Account",
-  mutual_fund: "Mutual Fund",
-  stock: "Stock",
-  gold: "Gold",
-  epf: "EPF",
-  nps: "NPS",
-  ppf: "PPF",
-  real_estate: "Real Estate",
-  crypto: "Crypto",
-  loan: "Loan",
-  credit_card: "Credit Card",
-};
+import {
+  ACCOUNT_TYPES,
+  ACCOUNT_TYPE_LABELS,
+  type AccountType,
+} from "@/server/domain/account";
 
 export function AddAccountDialog() {
   const [open, setOpen] = useState(false);

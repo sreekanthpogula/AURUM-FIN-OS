@@ -71,4 +71,12 @@ export class DrizzleAccountRepository implements AccountRepository {
       .set({ isArchived: true, updatedAt: new Date() })
       .where(and(eq(accounts.id, id), eq(accounts.userId, userId)));
   }
+
+  async findAllActive(): Promise<Account[]> {
+    const rows = await db
+      .select()
+      .from(accounts)
+      .where(eq(accounts.isArchived, false));
+    return rows.map(toDomain);
+  }
 }

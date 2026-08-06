@@ -1,7 +1,9 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { AuthService } from "@/server/application/auth";
+import { CategoriesService } from "@/server/application/categories";
 import { DrizzleUserRepository } from "@/server/infrastructure/db/user-repository";
+import { DrizzleCategoryRepository } from "@/server/infrastructure/db/category-repository";
 
 const registerSchema = z.object({
   email: z.string().email(),
@@ -25,6 +27,9 @@ export async function POST(request: Request) {
       parsed.data.email,
       parsed.data.password,
       parsed.data.name,
+    );
+    await new CategoriesService(new DrizzleCategoryRepository()).seedDefaults(
+      user.id,
     );
     return NextResponse.json({ id: user.id, email: user.email });
   } catch (error) {

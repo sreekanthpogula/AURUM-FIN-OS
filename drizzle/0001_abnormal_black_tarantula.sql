@@ -1,0 +1,2 @@
+ALTER TABLE "account_snapshots" ALTER COLUMN "snapshot_date" SET DATA TYPE date;--> statement-breakpoint
+CREATE UNIQUE INDEX "account_snapshots_account_date_idx" ON "account_snapshots" USING btree ("account_id","snapshot_date");

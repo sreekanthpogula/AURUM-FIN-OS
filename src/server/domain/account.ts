@@ -17,6 +17,21 @@ export const ACCOUNT_TYPES = [
 
 export type AccountType = (typeof ACCOUNT_TYPES)[number];
 
+export const ACCOUNT_TYPE_LABELS: Record<AccountType, string> = {
+  cash: "Cash",
+  bank: "Bank Account",
+  mutual_fund: "Mutual Fund",
+  stock: "Stock",
+  gold: "Gold",
+  epf: "EPF",
+  nps: "NPS",
+  ppf: "PPF",
+  real_estate: "Real Estate",
+  crypto: "Crypto",
+  loan: "Loan",
+  credit_card: "Credit Card",
+};
+
 /** Liabilities subtract from net worth; everything else adds. */
 export const LIABILITY_ACCOUNT_TYPES: ReadonlySet<AccountType> = new Set([
   "loan",
@@ -56,4 +71,6 @@ export interface AccountRepository {
   create(input: NewAccountInput): Promise<Account>;
   updateBalance(id: string, userId: string, balance: MinorUnits): Promise<Account>;
   archive(id: string, userId: string): Promise<void>;
+  /** All active accounts across all users — for the daily snapshot cron only. */
+  findAllActive(): Promise<Account[]>;
 }

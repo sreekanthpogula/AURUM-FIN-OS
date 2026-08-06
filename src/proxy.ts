@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { auth } from "@/auth";
 
 const PUBLIC_PAGE_PATHS = ["/login", "/register"];
-const PUBLIC_API_PATHS = ["/api/auth", "/api/register"];
+const PUBLIC_API_PATHS = ["/api/auth", "/api/register", "/api/cron"];
 
 export default auth((req) => {
   const { pathname } = req.nextUrl;

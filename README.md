@@ -19,9 +19,12 @@ service.
    - a free [Neon](https://neon.tech) Postgres branch (works identically,
      no local install needed)
 2. **Environment**: `cp .env.example .env` and fill in `DATABASE_URL`. Generate
-   `AUTH_SECRET` with `node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"`.
-   `ANTHROPIC_API_KEY` is optional — without it, the AI advisor panel
-   returns a clear "not configured" message instead of erroring.
+   `AUTH_SECRET` and `ENCRYPTION_KEY` the same way:
+   `node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"`.
+   `ANTHROPIC_API_KEY`, `CRON_SECRET`, and `ENCRYPTION_KEY` are all
+   optional for local dev — each feature they gate (AI advisor, daily
+   snapshot cron, insurance policy numbers) degrades to a clear "not
+   configured" message instead of erroring.
 3. **Install & migrate**:
    ```bash
    npm install
