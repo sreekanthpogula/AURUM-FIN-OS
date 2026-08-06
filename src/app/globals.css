@@ -1,0 +1,218 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-sans);
+  --font-mono: var(--font-mono);
+  --font-heading: var(--font-sans);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
+  --color-warning: var(--warning);
+  --color-warning-foreground: var(--warning-foreground);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+/*
+ * AurumOS design tokens.
+ * Dark is the primary, designed-first theme (financial-app convention +
+ * matches the brief's "premium dark theme" mandate). Light is a full
+ * second pass, not an inverted afterthought.
+ * Palette: deep indigo (primary / brand), emerald (accent / growth,
+ * positive money movement), amber (warning), red (error / negative),
+ * green (success, distinct from emerald accent so "this grew" and
+ * "this succeeded" read as different signals).
+ */
+:root {
+  --background: oklch(0.99 0.002 264);
+  --foreground: oklch(0.19 0.02 264);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.19 0.02 264);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.19 0.02 264);
+  --primary: oklch(0.46 0.19 275);
+  --primary-foreground: oklch(0.98 0.01 275);
+  --secondary: oklch(0.95 0.01 264);
+  --secondary-foreground: oklch(0.28 0.03 264);
+  --muted: oklch(0.96 0.005 264);
+  --muted-foreground: oklch(0.5 0.02 264);
+  --accent: oklch(0.6 0.135 165);
+  --accent-foreground: oklch(0.99 0.01 165);
+  --success: oklch(0.55 0.15 145);
+  --success-foreground: oklch(0.99 0.01 145);
+  --warning: oklch(0.75 0.15 75);
+  --warning-foreground: oklch(0.22 0.03 75);
+  --destructive: oklch(0.58 0.22 25);
+  --border: oklch(0.9 0.01 264);
+  --input: oklch(0.9 0.01 264);
+  --ring: oklch(0.46 0.19 275 / 50%);
+  --chart-1: oklch(0.46 0.19 275);
+  --chart-2: oklch(0.6 0.135 165);
+  --chart-3: oklch(0.75 0.15 75);
+  --chart-4: oklch(0.58 0.22 25);
+  --chart-5: oklch(0.6 0.08 230);
+  --radius: 0.75rem;
+  --sidebar: oklch(0.97 0.005 264);
+  --sidebar-foreground: oklch(0.19 0.02 264);
+  --sidebar-primary: oklch(0.46 0.19 275);
+  --sidebar-primary-foreground: oklch(0.98 0.01 275);
+  --sidebar-accent: oklch(0.93 0.01 264);
+  --sidebar-accent-foreground: oklch(0.19 0.02 264);
+  --sidebar-border: oklch(0.9 0.01 264);
+  --sidebar-ring: oklch(0.46 0.19 275 / 50%);
+}
+
+.dark {
+  --background: oklch(0.145 0.006 264);
+  --foreground: oklch(0.94 0.005 264);
+  --card: oklch(0.19 0.008 264);
+  --card-foreground: oklch(0.94 0.005 264);
+  --popover: oklch(0.21 0.008 264);
+  --popover-foreground: oklch(0.94 0.005 264);
+  --primary: oklch(0.66 0.17 275);
+  --primary-foreground: oklch(0.14 0.03 275);
+  --secondary: oklch(0.26 0.01 264);
+  --secondary-foreground: oklch(0.94 0.005 264);
+  --muted: oklch(0.24 0.008 264);
+  --muted-foreground: oklch(0.65 0.015 264);
+  --accent: oklch(0.68 0.15 165);
+  --accent-foreground: oklch(0.14 0.03 165);
+  --success: oklch(0.65 0.16 145);
+  --success-foreground: oklch(0.14 0.03 145);
+  --warning: oklch(0.78 0.15 75);
+  --warning-foreground: oklch(0.18 0.03 75);
+  --destructive: oklch(0.62 0.22 25);
+  --border: oklch(1 0 0 / 8%);
+  --input: oklch(1 0 0 / 12%);
+  --ring: oklch(0.66 0.17 275 / 50%);
+  --chart-1: oklch(0.66 0.17 275);
+  --chart-2: oklch(0.68 0.15 165);
+  --chart-3: oklch(0.78 0.15 75);
+  --chart-4: oklch(0.62 0.22 25);
+  --chart-5: oklch(0.7 0.09 230);
+  --sidebar: oklch(0.17 0.007 264);
+  --sidebar-foreground: oklch(0.94 0.005 264);
+  --sidebar-primary: oklch(0.66 0.17 275);
+  --sidebar-primary-foreground: oklch(0.14 0.03 275);
+  --sidebar-accent: oklch(0.24 0.01 264);
+  --sidebar-accent-foreground: oklch(0.94 0.005 264);
+  --sidebar-border: oklch(1 0 0 / 8%);
+  --sidebar-ring: oklch(0.66 0.17 275 / 50%);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+  html {
+    @apply font-sans;
+  }
+}
+
+@layer base {
+  .dark body {
+    background-image: radial-gradient(
+        ellipse 80% 50% at 50% -20%,
+        oklch(0.46 0.19 275 / 12%),
+        transparent
+      ),
+      radial-gradient(
+        ellipse 60% 40% at 100% 0%,
+        oklch(0.6 0.135 165 / 6%),
+        transparent
+      );
+    background-attachment: fixed;
+  }
+}
+
+/* Typography scale — see docs/DESIGN_SYSTEM.md */
+@layer utilities {
+  .text-display {
+    font-size: 2.5rem;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    font-weight: 600;
+  }
+  .text-page-title {
+    font-size: 1.875rem;
+    line-height: 1.2;
+    letter-spacing: -0.015em;
+    font-weight: 600;
+  }
+  .text-section-heading {
+    font-size: 1.25rem;
+    line-height: 1.3;
+    letter-spacing: -0.01em;
+    font-weight: 600;
+  }
+  .text-numeric {
+    font-feature-settings: "tnum" 1, "lnum" 1;
+    font-variant-numeric: tabular-nums lining-nums;
+    letter-spacing: -0.01em;
+  }
+  .text-numeric-lg {
+    font-feature-settings: "tnum" 1, "lnum" 1;
+    font-variant-numeric: tabular-nums lining-nums;
+    font-size: 1.875rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+  .glass-panel {
+    background-color: color-mix(in oklch, var(--card) 70%, transparent);
+    backdrop-filter: blur(16px) saturate(140%);
+    border: 1px solid var(--border);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
