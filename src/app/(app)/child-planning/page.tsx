@@ -1,13 +1,15 @@
-import { Baby } from "lucide-react";
-import { ComingSoon } from "@/components/coming-soon";
+import { ChildEducationCalculator } from "./calculator";
 
 export default function ChildPlanningPage() {
   return (
-    <ComingSoon
-      icon={Baby}
-      title="Child Planning"
-      description="Inflation-adjusted education fund projection, health cost planning, and the SIP goal to get there."
-      phase="Phase 6"
-    />
+    <div className="space-y-8">
+      <div>
+        <h1 className="text-page-title">Child Planning</h1>
+        <p className="text-muted-foreground">
+          Inflation-adjusted education fund projection — save it as a goal to track progress over time.
+        </p>
+      </div>
+      <ChildEducationCalculator />
+    </div>
   );
 }

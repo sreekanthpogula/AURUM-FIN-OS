@@ -21,8 +21,9 @@ No separate backend service.
   EOD price refresh, monthly AI summary) calling internal Route Handlers.
   No Celery/Redis — nothing in this product needs a persistent worker process;
   everything is a bounded job that fits a serverless function's timeout.
-- **AI**: Vercel AI SDK, provider-abstracted (Anthropic primary, OpenAI
-  secondary), streamed to the client over the same request/response cycle.
+- **AI**: Vercel AI SDK, provider-abstracted behind `getAdvisorModel()`
+  (currently Gemini via `GEMINI_API_KEY` — see §4), streamed to the client
+  over the same request/response cycle.
 - **Auth**: Auth.js (NextAuth v5), credentials + optional OAuth, session in
   Postgres via the Drizzle adapter.
 
@@ -49,7 +50,7 @@ src/
                            #   objects, calculators (XIRR, CAGR, FIRE number, tax, EMI, rent-vs-buy)
     infrastructure/
       db/                  # Drizzle schema + repositories implementing domain repository interfaces
-      ai/                  # Provider adapters (Anthropic, OpenAI) behind a single AiProvider interface
+      ai/                  # Provider adapter (Gemini today) behind getAdvisorModel(), plus the tool registry
       market-data/         # Price/NAV fetchers behind a MarketDataProvider interface
       auth/                # Auth.js config + adapters
   lib/                     # Cross-cutting: env validation, logging, error types
@@ -69,8 +70,8 @@ Patterns used, and where:
   `infrastructure/db/`.
 - **Strategy pattern** — tax regime calculation (old vs. new regime), FIRE
   variant (Lean/Fat/Coast), rebalancing strategy.
-- **Adapter pattern** — `AiProvider`, `MarketDataProvider` — swap Anthropic
-  for OpenAI or a local model, or one price feed for another, without
+- **Adapter pattern** — `getAdvisorModel()`, `MarketDataProvider` — swap
+  Gemini for another provider or a local model, or one price feed for another, without
   touching callers.
 - **Command pattern** — mutating use cases (`AddTransactionCommand`,
   `RecomputeNetWorthCommand`) are explicit objects, giving a natural seam for
@@ -117,7 +118,7 @@ domain layer, not a chat wrapper with raw DB access:
 
 - All financial amounts stored in minor units (paise) as integers — no
   floating point money.
-- Secrets (Anthropic/OpenAI keys, DB URL, Auth secret) via Vercel
+- Secrets (Gemini key, DB URL, Auth secret) via Vercel
   environment variables, never committed; `.env.example` documents required
   vars, `.env*` is gitignored.
 - Row-level ownership check on every query (`WHERE user_id = session.user.id`)

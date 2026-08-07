@@ -3,8 +3,7 @@ import { z } from "zod";
 const envSchema = z.object({
   DATABASE_URL: z.string().url(),
   AUTH_SECRET: z.string().min(1),
-  ANTHROPIC_API_KEY: z.string().min(1).optional(),
-  OPENAI_API_KEY: z.string().min(1).optional(),
+  GEMINI_API_KEY: z.string().min(1).optional(),
   CRON_SECRET: z.string().min(1).optional(),
   /** base64, 32 bytes — generate with: node -e "console.log(require('crypto').randomBytes(32).toString('base64'))" */
   ENCRYPTION_KEY: z.string().min(1).optional(),

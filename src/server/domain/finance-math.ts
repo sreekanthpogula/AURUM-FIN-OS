@@ -43,3 +43,36 @@ export function requiredMonthlyContribution(
 export function presentValueOf(futureValueAmount: number, monthlyRate: number, months: number): number {
   return futureValueAmount / Math.pow(1 + monthlyRate, months);
 }
+
+/**
+ * Months needed to reach targetFutureValue given a present value and level
+ * monthly contribution — the closed-form inverse of futureValue() solved
+ * for time. Returns:
+ *   - 0 if the target is already met
+ *   - null if it's mathematically unreachable (no contribution, no
+ *     growth, and the target exceeds the present value)
+ */
+export function monthsToReachTarget(
+  presentValue: number,
+  monthlyContribution: number,
+  monthlyRate: number,
+  targetFutureValue: number,
+): number | null {
+  if (presentValue >= targetFutureValue) return 0;
+
+  if (monthlyRate === 0) {
+    if (monthlyContribution <= 0) return null;
+    return (targetFutureValue - presentValue) / monthlyContribution;
+  }
+
+  if (monthlyContribution === 0) {
+    if (presentValue <= 0) return null;
+    return Math.log(targetFutureValue / presentValue) / Math.log(1 + monthlyRate);
+  }
+
+  // FV = x*(PV + PMT/r) - PMT/r, where x = (1+r)^n — solve for x, then n.
+  const base = presentValue + monthlyContribution / monthlyRate;
+  const x = (targetFutureValue + monthlyContribution / monthlyRate) / base;
+  if (x <= 0) return null;
+  return Math.log(x) / Math.log(1 + monthlyRate);
+}

@@ -1,7 +1,15 @@
 import type { AccountRepository, AccountType } from "@/server/domain/account";
 import type { UserAssumptions, UserAssumptionsRepository } from "@/server/domain/retirement";
 import { projectRetirement, type RetirementProjection } from "@/server/domain/retirement";
+import { annualRateToMonthly, monthsToReachTarget } from "@/server/domain/finance-math";
 import type { CashFlowService } from "./cash-flow";
+
+export interface SipIncreaseSimulation {
+  additionalMonthlyContribution: number;
+  baselineMonthsToTarget: number | null;
+  acceleratedMonthsToTarget: number | null;
+  monthsEarlier: number | null;
+}
 
 /**
  * Illiquid real estate is intentionally excluded — FIRE corpus
@@ -32,11 +40,8 @@ export class RetirementService {
     return this.assumptions.upsert(input);
   }
 
-  /**
-   * null means "not enough data yet" (no assumptions saved, or no
-   * expense history and no manual override) — never a fabricated number.
-   */
-  async getProjection(userId: string): Promise<RetirementProjection | null> {
+  /** Shared by getProjection and simulateSipIncrease — null propagates the same "not enough data" signal. */
+  private async gatherInputs(userId: string) {
     const assumptions = await this.assumptions.find(userId);
     if (!assumptions) return null;
 
@@ -56,13 +61,63 @@ export class RetirementService {
 
     const monthlyContribution = Math.max(0, snapshot.monthlyIncome - (snapshot.monthlyExpenses ?? 0));
 
+    return { assumptions, annualExpenses, currentCorpus, monthlyContribution };
+  }
+
+  /**
+   * null means "not enough data yet" (no assumptions saved, or no
+   * expense history and no manual override) — never a fabricated number.
+   */
+  async getProjection(userId: string): Promise<RetirementProjection | null> {
+    const inputs = await this.gatherInputs(userId);
+    if (!inputs) return null;
+
     return projectRetirement({
-      currentCorpus,
-      monthlyContribution,
-      annualExpenses,
-      expectedAnnualReturn: assumptions.expectedAnnualReturnBps / 10000,
-      withdrawalRate: assumptions.withdrawalRateBps / 10000,
-      yearsToRetirement: Math.max(0, assumptions.retirementAge - assumptions.currentAge),
+      currentCorpus: inputs.currentCorpus,
+      monthlyContribution: inputs.monthlyContribution,
+      annualExpenses: inputs.annualExpenses,
+      expectedAnnualReturn: inputs.assumptions.expectedAnnualReturnBps / 10000,
+      withdrawalRate: inputs.assumptions.withdrawalRateBps / 10000,
+      yearsToRetirement: Math.max(0, inputs.assumptions.retirementAge - inputs.assumptions.currentAge),
     });
+  }
+
+  /** "If I increase my SIP by ₹X/month, how much sooner could I hit Standard FIRE?" */
+  async simulateSipIncrease(
+    userId: string,
+    additionalMonthlyContribution: number,
+  ): Promise<SipIncreaseSimulation | null> {
+    const inputs = await this.gatherInputs(userId);
+    if (!inputs) return null;
+
+    const withdrawalRate = inputs.assumptions.withdrawalRateBps / 10000;
+    if (withdrawalRate <= 0) return null;
+    const fireNumber = Math.round(inputs.annualExpenses / withdrawalRate);
+    const monthlyRate = annualRateToMonthly(inputs.assumptions.expectedAnnualReturnBps / 10000);
+
+    const baselineMonthsToTarget = monthsToReachTarget(
+      inputs.currentCorpus,
+      inputs.monthlyContribution,
+      monthlyRate,
+      fireNumber,
+    );
+    const acceleratedMonthsToTarget = monthsToReachTarget(
+      inputs.currentCorpus,
+      inputs.monthlyContribution + additionalMonthlyContribution,
+      monthlyRate,
+      fireNumber,
+    );
+
+    const monthsEarlier =
+      baselineMonthsToTarget !== null && acceleratedMonthsToTarget !== null
+        ? baselineMonthsToTarget - acceleratedMonthsToTarget
+        : null;
+
+    return {
+      additionalMonthlyContribution,
+      baselineMonthsToTarget,
+      acceleratedMonthsToTarget,
+      monthsEarlier,
+    };
   }
 }

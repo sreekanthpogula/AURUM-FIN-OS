@@ -66,26 +66,83 @@ FIRE numbers and a corpus chart; add a goal and see on-track vs. behind;
 add a policy and confirm the policy number never appears in plaintext on
 the page.*
 
-## Phase 5 — AI Advisor
-Tool-using chat (Vercel AI SDK) over the domain calculators built in Phases
-1–4: spending analysis, cash flow prediction, SIP-increase simulation,
-monthly summary, tax-saving suggestions, rebalancing narration. RAG over
-uploaded statements/documents (pgvector) for "explain this" and document
-search. This phase is placed after the calculators exist on purpose — an AI
-advisor with nothing real to compute over is a chatbot, not an advisor.
+## Phase 5 — AI Advisor ✅ done
+Tool-using chat (Vercel AI SDK, multi-step via `stopWhen: stepCountIs(5)`)
+over the domain/application layer built in Phases 1-4: net worth, cash
+flow, investments, goals, and retirement summaries, plus a SIP-increase
+"what-if" simulator using a closed-form months-to-target solver (verified
+against known annuity scenarios).
 
-## Phase 6 — Home Buying + Child Planning + Tax
-Home affordability/rent-vs-buy/EMI/stamp-duty calculators. Child education
-fund projector (inflation-adjusted). Old vs. new tax regime comparison,
-80C/80D optimizer, capital gains tracking, advance tax reminders. These are
-deterministic domain calculators (§2) consuming the same core data — no new
-architecture, just new `domain/` modules and `app/` routes.
+Provider: Gemini (`GEMINI_API_KEY`, via `@ai-sdk/google`), configured
+explicitly in `getAdvisorModel()` rather than relying on the SDK's own
+default env var name (`GOOGLE_GENERATIVE_AI_API_KEY`) — this was swapped
+in from an initial Anthropic/OpenAI-fallback setup; the provider seam
+(`getAdvisorModel()` returning an opaque `LanguageModel`) is what made
+that a one-file change.
 
-## Phase 7 — Polish, Integrations, Hardening
-Bank/broker read-only sync (Account Aggregator / broker APIs) to replace
-manual entry where available. Encrypted backups/export. Column-level
-encryption for sensitive fields. Accessibility audit (WCAG AA), keyboard
-shortcut pass, mobile-responsive dashboard, notification center.
+Document search uses Postgres full-text search (tsvector/GIN), not
+pgvector — the local dev Postgres binary doesn't have the extension
+installed to verify against, though Neon (production) supports it. The
+`DocumentRepository` interface is the seam to swap in real embeddings
+later, same pattern as `MarketDataProvider`. Search results are returned
+as structured `{text, highlighted}` segments, never raw HTML — rendering
+ts_headline's output via `dangerouslySetInnerHTML` on arbitrary
+user-pasted content would be a stored-XSS footgun even in a single-user app.
+
+*Exit criteria: ask the AI advisor "what's my net worth" and it calls the
+real tool rather than guessing; upload a document and search finds it.*
+
+## Phase 6 — Home Buying + Child Planning + Tax ✅ done
+Home affordability, stamp duty, EMI (verified against a well-known
+reference value), and a month-by-month rent-vs-buy simulation (verified
+directionally with deliberately buy-favoring and rent-favoring scenarios).
+Child education fund projector — inflation-adjusts the target and reuses
+the same TVM math as goals/retirement, with a "Save as Goal" action that
+creates a real, trackable Goal instead of being a one-off dead-end
+calculation. Tax: FY2025-26 old-vs-new-regime comparison, 80C/80D room,
+equity capital gains, advance tax schedule — verified against hand-computed
+reference values, with a clearly documented simplification (no marginal
+relief near the 87A rebate cliff) and an on-screen disclaimer that tax law
+changes every Union Budget.
+
+All three are pure client-side calculators (no persistence) except the
+Goals hand-off — deliberately, since none of them need server round-trips
+to be useful, and it avoids inventing new tables for data that's really
+just calculator inputs.
+
+*Exit criteria: every number above matches a hand-computed reference value
+(see commit history for the actual verification scripts) — this wasn't
+just "does it render," it's "is the math right."*
+
+## Phase 7 — Polish, Integrations, Hardening ✅ done (with one deliberate exception)
+Mobile navigation (a real gap closed, not a planned feature: the nav rail
+was `hidden md:flex`, so phone-width users had no way to navigate at all
+until this phase added a hamburger + slide-out sheet). Deterministic
+notification center (policy expiring within 30 days, goals behind
+schedule, low emergency fund, off-track retirement) — built from data that
+already exists, not fabricated; advance-tax-due alerts were deliberately
+left out because the Tax calculator has no persisted state to check a due
+date against. Encrypted data export (plain JSON, or AES-256-GCM with a
+user passphrase via scrypt — verified to round-trip and to reject a wrong
+passphrase before shipping). Accessibility pass that found and fixed two
+real bugs: a missing `aria-label` on the chat send button, and every
+`NumberField` across the three new Phase 6 calculators missing
+`htmlFor`/`id` association between `<Label>` and `<Input>` — not just a
+"looks fine" pass. Keyboard shortcuts (single-letter quick-nav + a `?`
+help dialog).
+
+**Not built: bank/broker read-only sync.** This needs real API
+credentials/partnership access (India's Account Aggregator framework, or
+broker APIs like Kite Connect) that don't exist in this environment.
+Building a fake integration would violate the same "verify, don't guess"
+standard the rest of this project was held to — the honest move is to
+name the gap rather than ship something that looks connected but isn't.
+`HoldingRepository` and `AccountRepository` are already the right seams
+for this when real credentials exist.
+
+*Exit criteria: resize to a phone viewport and navigate via the hamburger
+menu; add a policy expiring in 5 days and see it in the notification bell;
+download an encrypted export and confirm it's binary, not JSON.*
 
 ---
 

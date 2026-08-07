@@ -1,3 +1,4 @@
+import { sql } from "drizzle-orm";
 import {
   pgTable,
   text,
@@ -10,6 +11,7 @@ import {
   date,
   numeric,
   uniqueIndex,
+  index,
 } from "drizzle-orm/pg-core";
 
 export const accountTypeEnum = pgEnum("account_type", [
@@ -277,6 +279,35 @@ export const insurancePolicies = pgTable("insurance_policies", {
     .notNull()
     .defaultNow(),
 });
+
+/**
+ * Uploaded statements/notes for the AI advisor's document search tool.
+ * Full-text search (Postgres tsvector/GIN), not vector/semantic search —
+ * pgvector isn't available on the local dev Postgres binary to verify
+ * against, though it is on Neon (production). Swap the search
+ * implementation behind `DocumentRepository` once that's confirmed
+ * working end-to-end, same seam pattern as `MarketDataProvider`.
+ */
+export const documents = pgTable(
+  "documents",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    title: text("title").notNull(),
+    content: text("content").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (table) => [
+    index("documents_content_fts_idx").using(
+      "gin",
+      sql`to_tsvector('english', ${table.content})`,
+    ),
+  ],
+);
 
 export const auditLog = pgTable("audit_log", {
   id: uuid("id").primaryKey().defaultRandom(),

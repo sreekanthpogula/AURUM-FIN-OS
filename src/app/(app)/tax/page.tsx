@@ -1,13 +1,15 @@
-import { Receipt } from "lucide-react";
-import { ComingSoon } from "@/components/coming-soon";
+import { TaxCalculator } from "./calculator";
 
 export default function TaxPage() {
   return (
-    <ComingSoon
-      icon={Receipt}
-      title="Tax Planning"
-      description="Old vs. new regime comparison, 80C/80D optimization, capital gains tracking, and advance tax reminders."
-      phase="Phase 6"
-    />
+    <div className="space-y-8">
+      <div>
+        <h1 className="text-page-title">Tax Planning</h1>
+        <p className="text-muted-foreground">
+          Old vs. new regime, deduction room, capital gains, and your advance tax schedule.
+        </p>
+      </div>
+      <TaxCalculator />
+    </div>
   );
 }

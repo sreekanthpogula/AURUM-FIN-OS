@@ -8,7 +8,7 @@ build plan in [docs/ROADMAP.md](docs/ROADMAP.md).
 ## Stack
 
 Next.js 15 (App Router) · TypeScript · Tailwind + shadcn/ui · Drizzle ORM +
-PostgreSQL · Auth.js · Vercel AI SDK (Anthropic). One deployable, ships on
+PostgreSQL · Auth.js · Vercel AI SDK (Gemini). One deployable, ships on
 Vercel — see docs/ARCHITECTURE.md §1 for why there's no separate backend
 service.
 
@@ -21,7 +21,7 @@ service.
 2. **Environment**: `cp .env.example .env` and fill in `DATABASE_URL`. Generate
    `AUTH_SECRET` and `ENCRYPTION_KEY` the same way:
    `node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"`.
-   `ANTHROPIC_API_KEY`, `CRON_SECRET`, and `ENCRYPTION_KEY` are all
+   `GEMINI_API_KEY`, `CRON_SECRET`, and `ENCRYPTION_KEY` are all
    optional for local dev — each feature they gate (AI advisor, daily
    snapshot cron, insurance policy numbers) degrades to a clear "not
    configured" message instead of erroring.
